@@ -15,5 +15,5 @@ CREATE TABLE IF NOT EXISTS transaksi_tiket (
 INSERT INTO transaksi_tiket
 (kode_tiket, nama_pembeli, nama_konser, jenis_tiket, keterangan_tambahan, jumlah_beli, total_bayar)
 VALUES
-    ('TKT-001', 'Andi Pratama', 'Konser Dewa 19', 'Reguler', 'Zona Festival', 2, 1100000),
-    ('TKT-002', 'Siti Aminah', 'Konser Tulus', 'VIP', 'Bonus Merchandise', 1, 1800000);
+('TKT-001', 'Najla Humairah Zahirah', 'Day 1 (Dewa 19 & Tulus)', 'Reguler', 'Zona Festival', 2, 1100000),
+('TKT-002', 'Nadine Ratu Kencana', 'Day 2 (Sheila On 7 & Hindia)', 'VIP', 'Bonus Merchandise', 1, 1800000);
