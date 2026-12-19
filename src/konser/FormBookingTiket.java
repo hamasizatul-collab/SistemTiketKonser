@@ -6,14 +6,12 @@ import java.awt.*;
 import java.sql.*;
 
 public class FormBookingTiket extends JFrame {
-    // Komponen Input Form
     private JTextField txtKodeTiket, txtNamaPembeli, txtHargaDasar, txtJumlahBeli;
     private JComboBox<String> cbKonser, cbJenisTiket, cbZonaKursi;
     private JCheckBox chkMerchandise;
     private JLabel lblTotalBayar, lblOpsiTambahan;
     private JButton btnHitung, btnSimpan, btnHapus, btnReset;
 
-    // Komponen Tabel Data
     private JTable tabelTransaksi;
     private DefaultTableModel tableModel;
 
@@ -24,7 +22,6 @@ public class FormBookingTiket extends JFrame {
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(10, 10));
 
-        // --- PANEL HEADER ---
         JPanel panelHeader = new JPanel();
         panelHeader.setBackground(new Color(30, 58, 138));
         JLabel lblJudul = new JLabel("SISTEM PEMESANAN TIKET KONSER");
@@ -33,7 +30,6 @@ public class FormBookingTiket extends JFrame {
         panelHeader.add(lblJudul);
         add(panelHeader, BorderLayout.NORTH);
 
-        // --- PANEL INPUT (KIRI) ---
         JPanel panelForm = new JPanel(new GridBagLayout());
         panelForm.setBorder(BorderFactory.createTitledBorder("Form Pemesanan Tiket"));
         panelForm.setPreferredSize(new Dimension(370, 0));
@@ -41,29 +37,28 @@ public class FormBookingTiket extends JFrame {
         gbc.insets = new Insets(6, 8, 6, 8);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        // Baris 0: Kode Tiket
         gbc.gridx = 0; gbc.gridy = 0;
         panelForm.add(new JLabel("Kode Tiket:"), gbc);
         gbc.gridx = 1;
         txtKodeTiket = new JTextField();
         panelForm.add(txtKodeTiket, gbc);
 
-        // Baris 1: Nama Pembeli
         gbc.gridx = 0; gbc.gridy = 1;
         panelForm.add(new JLabel("Nama Pembeli:"), gbc);
         gbc.gridx = 1;
         txtNamaPembeli = new JTextField();
         panelForm.add(txtNamaPembeli, gbc);
 
-        // Baris 2: Pilih Konser
         gbc.gridx = 0; gbc.gridy = 2;
         panelForm.add(new JLabel("Nama Konser:"), gbc);
         gbc.gridx = 1;
-        String[] daftarKonser = {"Konser Dewa 19", "Konser Tulus", "Konser Sheila On 7", "Konser Hindia"};
+        String[] daftarKonser = {
+            "Day 1 (Dewa 19 & Tulus)",
+            "Day 2 (Sheila On 7 & Hindia)"
+        };
         cbKonser = new JComboBox<>(daftarKonser);
         panelForm.add(cbKonser, gbc);
 
-        // Baris 3: Jenis Tiket (Polymorphism Trigger)
         gbc.gridx = 0; gbc.gridy = 3;
         panelForm.add(new JLabel("Jenis Tiket:"), gbc);
         gbc.gridx = 1;
@@ -71,7 +66,6 @@ public class FormBookingTiket extends JFrame {
         cbJenisTiket = new JComboBox<>(jenisTiket);
         panelForm.add(cbJenisTiket, gbc);
 
-        // Baris 4: Opsi Tambahan Dinamis (Zona Kursi untuk Reguler / Merchandise untuk VIP)
         gbc.gridx = 0; gbc.gridy = 4;
         lblOpsiTambahan = new JLabel("Zona Kursi:");
         panelForm.add(lblOpsiTambahan, gbc);
@@ -83,21 +77,18 @@ public class FormBookingTiket extends JFrame {
         panelDinamis.add(chkMerchandise, "VIP");
         panelForm.add(panelDinamis, gbc);
 
-        // Baris 5: Harga Dasar
         gbc.gridx = 0; gbc.gridy = 5;
         panelForm.add(new JLabel("Harga Dasar (Rp):"), gbc);
         gbc.gridx = 1;
         txtHargaDasar = new JTextField("500000");
         panelForm.add(txtHargaDasar, gbc);
 
-        // Baris 6: Jumlah Beli
         gbc.gridx = 0; gbc.gridy = 6;
         panelForm.add(new JLabel("Jumlah Tiket:"), gbc);
         gbc.gridx = 1;
         txtJumlahBeli = new JTextField("1");
         panelForm.add(txtJumlahBeli, gbc);
 
-        // Baris 7: Total Bayar Preview
         gbc.gridx = 0; gbc.gridy = 7;
         panelForm.add(new JLabel("Total (+Pajak 10%):"), gbc);
         gbc.gridx = 1;
@@ -106,7 +97,6 @@ public class FormBookingTiket extends JFrame {
         lblTotalBayar.setForeground(new Color(22, 101, 52));
         panelForm.add(lblTotalBayar, gbc);
 
-        // Baris 8: Tombol Aksi Form
         gbc.gridx = 0; gbc.gridy = 8; gbc.gridwidth = 2;
         JPanel panelTombolForm = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 5));
         btnHitung = new JButton("Hitung Total");
@@ -119,7 +109,6 @@ public class FormBookingTiket extends JFrame {
 
         add(panelForm, BorderLayout.WEST);
 
-        // --- PANEL TABEL (KANAN) ---
         JPanel panelTabel = new JPanel(new BorderLayout(5, 5));
         panelTabel.setBorder(BorderFactory.createTitledBorder("Riwayat Transaksi (Database MySQL)"));
 
@@ -140,9 +129,7 @@ public class FormBookingTiket extends JFrame {
 
         add(panelTabel, BorderLayout.CENTER);
 
-        // --- EVENT LISTENERS ---
 
-        // 1. Ganti tampilan input tambahan saat jenis tiket diubah
         cbJenisTiket.addActionListener(e -> {
             CardLayout cl = (CardLayout) (panelDinamis.getLayout());
             String pilihan = (String) cbJenisTiket.getSelectedItem();
@@ -156,7 +143,6 @@ public class FormBookingTiket extends JFrame {
             }
         });
 
-        // 2. Tombol Hitung Total (Menerapkan Polymorphism)
         btnHitung.addActionListener(e -> {
             Tiket tiket = buatObjekTiketDariForm();
             if (tiket != null) {
@@ -164,21 +150,16 @@ public class FormBookingTiket extends JFrame {
             }
         });
 
-        // 3. Tombol Simpan ke Database MySQL
         btnSimpan.addActionListener(e -> simpanTransaksi());
 
-        // 4. Tombol Hapus Data dari MySQL
         btnHapus.addActionListener(e -> hapusTransaksi());
 
-        // 5. Tombol Reset Form
         btnReset.addActionListener(e -> resetForm());
 
-        // Load data awal dari MySQL saat aplikasi dibuka
         tampilkanDataDariDB();
         generateKodeOtomatis();
     }
 
-    // Method Polymorphism: Mengembalikan objek TiketReguler atau TiketVIP sebagai tipe Tiket
     private Tiket buatObjekTiketDariForm() {
         try {
             String kode = txtKodeTiket.getText().trim();
